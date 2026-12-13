@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171a35">
+<title>EduGenius — Learn Smarter. Score Higher.</title>
+<style>
+:root{--bg:#f4f6fc;--panel:#fff;--ink:#18213b;--muted:#69748e;--line:#e3e8f2;--a:#5958e8;--b:#8b5cf6;--good:#16834a;--shadow:0 12px 35px #28345b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+body.dark{--bg:#101426;--panel:#191f35;--ink:#f0f2ff;--muted:#a5aec8;--line:#303852;--shadow:0 12px 35px #0003}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100% - 1050px)/2));display:flex;align-items:center;gap:12px}
+.brand{font-size:18px;font-weight:800;flex:1}.brand span{color:var(--a)}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 100px}
+.hero{background:linear-gradient(125deg,#5556df,#925cf0);color:white;border-radius:22px;padding:25px;margin-bottom:18px;box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(25px,5vw,38px);line-height:1.15;margin:0 0 8px}.hero p{margin:0;opacity:.94}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+.tile{width:100%;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.tile:hover{border-color:var(--a);transform:translateY(-1px)}.tile .ico{font-size:27px;display:block;margin-bottom:8px}.tile b{font-size:16px}
+h1,h2,h3{line-height:1.25}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:12px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{border:0;border-radius:12px;background:linear-gradient(120deg,var(--a),var(--b));color:#fff;padding:10px 15px;font-weight:700}
+.btn.secondary{background:var(--panel);border:1px solid var(--line);color:var(--ink)}.btn.danger{background:#c33d50}
+input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
+textarea{min-height:155px;resize:vertical}label{font-weight:650;font-size:14px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.nav{position:fixed;z-index:6;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;background:var(--panel);border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom))}
+.nav button{background:transparent;border:0;color:var(--muted);padding:7px 10px;border-radius:10px;font-size:12px;min-width:58px}.nav button.active{background:#ececff;color:var(--a);font-weight:800}body.dark .nav button.active{background:#30305c;color:#c5c4ff}
+.nav span{display:block;font-size:18px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.result{background:var(--bg);border:1px solid var(--line);padding:15px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:#eeedff;color:#5654c9;font-size:12px;font-weight:700}
+a{color:var(--a);font-weight:650}.resource{padding:14px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:var(--panel)}
+.check{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.check input{width:auto;margin:0}
+progress{width:100%;height:12px;accent-color:var(--a)}
+@media(max-width:520px){.wrap{padding:15px 12px 100px}.hero{padding:20px}.nav button{padding:7px 5px;min-width:52px}}
+</style>
+</head>
+<body>
+<header><div class="brand">🎓 <span>Edu</span>Genius</div><button class="btn secondary" id="themeBtn" type="button">🌙 Theme</button></header>
+<main class="wrap" id="app"></main>
+<nav class="nav" id="nav">
+<button data-page="home"><span>🏠</span>Home</button><button data-page="notes"><span>📝</span>Notes</button><button data-page="library"><span>📚</span>My Notes</button><button data-page="resources"><span>🌐</span>Resources</button><button data-page="progress"><span>📈</span>Progress</button>
+</nav>
+<script>
+'use strict';
+const KEY='edugenius_v3_data';
+const $=s=>document.querySelector(s);
+const subjects=['Mathematics','Science','English','Hindi','Social Science','Computer'];
+let state={profile:null,notes:[],tasks:[],theme:'light'};
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')state={...state,...old}}catch(e){}
+let page=state.profile?'home':'welcome';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Browser storage is full or unavailable. Please export your notes and clear some space.')}} 
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(p){page=p;render();window.scrollTo(0,0)}
+function header(t,sub=''){return `<div class="row" style="margin:5px 0 15px"><div><h2 style="margin:0">${t}</h2>${sub?`<div class="muted small">${sub}</div>`:''}</div></div>`}
+function welcome(){return `<section class="hero"><h1>Learn Smarter. Score Higher.</h1><p>Your simple study space for notes, revision, chapter tracking and trusted learning resources.</p></section><section class="card"><h2>Set up your profile</h2><label>Name</label><input id="pname" placeholder="Your name" autocomplete="name"><div class="row"><div><label>Class</label><select id="pclass">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i===8?'selected':''}>Class ${i+1}</option>`).join('')}</select></div><div><label>Board</label><select id="pboard"><option>CBSE</option><option>ICSE</option><option>State Board</option><option>Other</option></select></div></div><label>Study language</label><select id="plang"><option>English</option><option>Hindi</option></select><button class="btn" id="create" style="width:100%">Create my study space</button></section>`}
+function home(){let p=state.profile;return `<section class="hero"><h1>Welcome, ${esc(p.name)}! 👋</h1><p>Class ${esc(p.cls)} · ${esc(p.board)} · ${esc(p.lang)}</p><p style="margin-top:10px">Your notes and progress are saved in this browser on this device.</p></section><div class="grid"><button class="tile" data-go="notes"><span class="ico">📝</span><b>Create Short Notes</b><div class="muted small">Make revision notes from your lesson text</div></button><button class="tile" data-go="library"><span class="ico">📚</span><b>My Notes</b><div class="muted small">Open, edit or download saved notes</div></button><button class="tile" data-go="resources"><span class="ico">🌐</span><b>Study Resources</b><div class="muted small">Open official learning portals</div></button><button class="tile" data-go="progress"><span class="ico">📈</span><b>Study Progress</b><div class="muted small">Track chapters and tasks</div></button></div><section class="card"><h2>Recently saved</h2>${state.notes.length?state.notes.slice(-3).reverse().map(n=>`<div class="item"><b>${esc(n.topic)}</b><div class="muted small">${esc(n.subject)} · ${new Date(n.date).toLocaleDateString()}</div></div>`).join(''):'<p class="muted">Your saved notes will appear here.</p>'}</section>`}
+function notes(){return `${header('Short Notes Maker','Create notes from text you are allowed to use, such as your own notes or textbook extracts.')}<section class="card"><label>Subject</label><select id="subject">${subjects.map(s=>`<option>${s}</option>`).join('')}</select><label>Chapter / topic</label><input id="topic" placeholder="e.g. The Fundamental Unit of Life"><label>Paste your lesson text</label><textarea id="source" placeholder="Paste your class notes or a short textbook extract here..."></textarea><label>Notes style</label><select id="style"><option value="brief">Very short revision points</option><option value="headings">Headings and key points</option><option value="questions">Quick revision questions</option></select><button class="btn" id="make" style="width:100%">Create Short Notes</button><div id="output" style="margin-top:14px"></div></section><p class="muted small">This tool organises text you provide. It does not copy another website's notes or create AI answers. Use the Study Resources page to open official free learning material.</p>`}
+function sentences(text){return text.replace(/\r/g,'').split(/\n+|(?<=[.!?])\s+/).map(x=>x.replace(/^[\s•\-*0-9.)]+/,'').trim()).filter(x=>x.length>18)}
+function makeNotes(){const subject=$('#subject').value,topic=$('#topic').value.trim(),src=$('#source').value.trim(),style=$('#style').value;if(!topic||!src){alert('Please enter a topic and paste lesson text.');return}
+let lines=sentences(src);if(!lines.length)lines=src.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+const stop=new Set('the and for that with this from have are was were into their there which when what where your about also then than them they these those been being has had its our you can will would should could'.split(' '));
+const words=src.toLowerCase().match(/[a-zA-Z]{4,}/g)||[];const freq={};words.forEach(w=>{if(!stop.has(w))freq[w]=(freq[w]||0)+1});
+const scored=lines.map((t,i)=>({t,i,score:(t.toLowerCase().match(/[a-zA-Z]{4,}/g)||[]).reduce((n,w)=>n+(freq[w]||0),0)+(/^(definition|meaning|types|causes|features|functions|importance|process|examples?)\b/i.test(t)?5:0)}));
+const count=Math.max(3,Math.min(12,Math.ceil(lines.length*.35)));let chosen=scored.sort((a,b)=>b.score-a.score).slice(0,count).sort((a,b)=>a.i-b.i).map(x=>x.t);
+let textOut='';
+if(style==='questions'){textOut=chosen.map((x,i)=>`${i+1}. Explain: ${x}`).join('\n\n')}
+else if(style==='headings'){textOut=`${topic}\n\nKEY POINTS\n${chosen.map(x=>'• '+x).join('\n')}`}
+else{textOut=`${topic}\n\n${chosen.map(x=>'• '+x).join('\n')}`}
+const note={id:Date.now(),subject,topic,text:textOut,date:new Date().toISOString()};state.notes.push(note);save();
+$('#output').innerHTML=`<div class="result" id="noteText">${esc(textOut)}</div><div class="row" style="margin-top:10px"><button class="btn" id="downloadOne">Download TXT</button><button class="btn secondary" id="saveAgain">Saved ✓</button></div>`;
+$('#downloadOne').onclick=()=>downloadText(`${topic.replace(/[^a-z0-9-_]+/gi,'_')}.txt`,textOut);
+$('#saveAgain').onclick=()=>alert('This note is already saved in My Notes.');
+}
+function library(){return `${header('My Notes',`${state.notes.length} saved note(s)`)}<section class="card">${state.notes.length?state.notes.slice().reverse().map(n=>`<div class="item"><b>${esc(n.topic)}</b><div class="muted small">${esc(n.subject)} · ${new Date(n.date).toLocaleDateString()}</div><div class="row" style="margin-top:8px"><button class="btn secondary" data-open="${n.id}">Open</button><button class="btn secondary" data-download="${n.id}">Download</button><button class="btn danger" data-delete="${n.id}">Delete</button></div><pre id="note-${n.id}" hidden>${esc(n.text)}</pre></div>`).join(''):'<p class="muted">No notes saved yet. Create your first notes from the Notes tab.</p>'}</section>`}
+function resources(){return `${header('Trusted Study Resources','These official portals provide textbooks and learning material. Availability varies by board, class and subject.')}<div class="resource"><b>🇮🇳 DIKSHA — Government of India</b><p class="muted small">Browse digital lessons, videos, textbooks and interactive content by grade, subject and board.</p><a href="https://diksha.gov.in/" target="_blank" rel="noopener">Open DIKSHA ↗</a></div><div class="resource"><b>📘 NCERT Textbooks</b><p class="muted small">Official NCERT textbook portal. Choose class, subject and book to access available textbooks.</p><a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">Open NCERT Textbooks ↗</a></div><div class="resource"><b>📚 ePathshala</b><p class="muted small">NCERT digital textbooks and related educational resources for students.</p><a href="https://epathshala.nic.in/" target="_blank" rel="noopener">Open ePathshala ↗</a></div><div class="resource"><b>🔎 Find chapter material</b><p class="muted small">Use the official DIKSHA portal's Browse by Grade and Browse by Subject sections to locate resources for your class.</p><a href="https://diksha.gov.in/" target="_blank" rel="noopener">Browse grade and subject ↗</a></div><p class="muted small">EduGenius links to these portals; it does not copy or republish their content. Check that a resource matches your current syllabus.</p>`}
+function progress(){let total=state.tasks.length,done=state.tasks.filter(t=>t.done).length;return `${header('Study Progress')}<section class="card"><h2>Chapter checklist</h2><p class="muted small">Add chapters and tick them when you finish revising.</p><div class="row"><input id="taskName" placeholder="Add a chapter or task"><button class="btn" id="addTask" style="flex:0 0 auto">Add</button></div>${state.tasks.length?state.tasks.map(t=>`<label class="check"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}> <span style="${t.done?'text-decoration:line-through;opacity:.65':''}">${esc(t.name)}</span></label>`).join(''):'<p class="muted">No chapters added yet.</p>'}</section><section class="card"><h2>Overall completion</h2><h1>${total?Math.round(done/total*100):0}%</h1><progress max="${total||1}" value="${done}"></progress><p class="muted small">${done} of ${total} tasks completed</p><p class="muted small">${state.notes.length} saved notes</p></section>`}
+function profile(){return `${header('Profile settings')}<section class="card"><label>Name</label><input id="editName" value="${esc(state.profile.name)}"><label>Class</label><select id="editClass">${Array.from({length:12},(_,i)=>`<option ${String(i+1)===String(state.profile.cls)?'selected':''}>${i+1}</option>`).join('')}</select><label>Board</label><select id="editBoard">${['CBSE','ICSE','State Board','Other'].map(x=>`<option ${x===state.profile.board?'selected':''}>${x}</option>`).join('')}</select><label>Language</label><select id="editLang">${['English','Hindi'].map(x=>`<option ${x===state.profile.lang?'selected':''}>${x}</option>`).join('')}</select><button class="btn" id="saveProfile">Save changes</button><button class="btn secondary" id="exportAll" style="margin-top:10px">Export all notes</button><button class="btn danger" id="reset" style="margin-top:10px">Reset this browser's data</button></section>`}
+function render(){document.body.classList.toggle('dark',state.theme==='dark');const views={welcome,home,notes,library,resources,progress,profile};$('#app').innerHTML=(views[page]||home)();document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));wire()}
+function wire(){
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+const create=$('#create');if(create)create.onclick=()=>{const name=$('#pname').value.trim();if(!name){alert('Please enter your name.');return}state.profile={name,cls:$('#pclass').value,board:$('#pboard').value,lang:$('#plang').value};save();go('home')};
+const make=$('#make');if(make)make.onclick=makeNotes;
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const id=b.dataset.open;const pre=$('#note-'+id);alert(pre.textContent)});
+document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>{const n=state.notes.find(x=>String(x.id)===b.dataset.download);if(n)downloadText(n.topic+'.txt',n.text)});
+document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this note?')){state.notes=state.notes.filter(x=>String(x.id)!==b.dataset.delete);save();render()}});
+const add=$('#addTask');if(add)add.onclick=()=>{const name=$('#taskName').value.trim();if(!name)return;state.tasks.push({id:Date.now(),name,done:false});save();render()};
+document.querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{const t=state.tasks.find(x=>String(x.id)===c.dataset.task);if(t){t.done=c.checked;save();render()}});
+const sp=$('#saveProfile');if(sp)sp.onclick=()=>{state.profile={name:$('#editName').value.trim()||state.profile.name,cls:$('#editClass').value,board:$('#editBoard').value,lang:$('#editLang').value};save();go('home')};
+const ex=$('#exportAll');if(ex)ex.onclick=()=>downloadText('EduGenius-all-notes.txt',state.notes.map(n=>`${n.topic}\n${n.subject}\n\n${n.text}`).join('\n\n----------------\n\n'));
+const reset=$('#reset');if(reset)reset.onclick=()=>{if(confirm('This deletes EduGenius data saved in this browser. Continue?')){localStorage.removeItem(KEY);location.reload()}};
+}
+function downloadText(name,text){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('#themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();render()};
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{if(!state.profile){go('welcome');return}go(b.dataset.page)});
+render();
+</script>
+</body>
+</html>
